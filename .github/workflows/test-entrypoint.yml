@@ -1,0 +1,23 @@
+# This workflow builds the action's image and checks that its entrypoint passes the generated description to
+# $GITHUB_OUTPUT unchanged.
+
+name: test-entrypoint
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test-entrypoint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build the action's image
+        run: docker build --tag generate-pull-request-description .
+
+      - name: Check the entrypoint writes the description verbatim
+        run: docker run --rm --volume "$PWD/tests:/tests:ro" --entrypoint /bin/sh generate-pull-request-description /tests/test_entrypoint.sh
